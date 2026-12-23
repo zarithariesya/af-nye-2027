@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KL NYE Pass · 31 Dis – 2 Jan</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: DM Serif Display, Space Grotesk & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"DM Serif Display"', 'Georgia', 'serif'],
+            sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            pass: '#141312',
+            cream: '#F5F2EC',
+            coral: '#FF5A2E',
+            muted: '#6B655E',
+            line: '#E2DDD4',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-cream: #F5F2EC;
+      --pass-black: #141312;
+      --coral: #FF5A2E;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg-cream);
+      color: var(--pass-black);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Subtle dot-grid paper texture */
+    .paper-bg {
+      background-image: radial-gradient(rgba(20, 19, 18, 0.06) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Decorative ticket notches on Member Pass */
+    .ticket-notch-left, .ticket-notch-right {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      background-color: var(--bg-cream);
+      border-radius: 9999px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+    }
+    .ticket-notch-left { left: -11px; }
+    .ticket-notch-right { right: -11px; }
+
+    /* Barcode CSS pattern */
+    .barcode {
+      height: 36px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        to right,
+        #141312 0px, #141312 2px,
+        transparent 2px, transparent 4px,
+        #141312 4px, #141312 5px,
+        transparent 5px, transparent 8px,
+        #141312 8px, #141312 12px,
+        transparent 12px, transparent 14px,
+        #141312 14px, #141312 16px,
+        transparent 16px, transparent 19px,
+        #141312 19px, #141312 20px,
+        transparent 20px, transparent 22px
+      );
+      opacity: 0.85;
+    }
+
+    /* Motion & Animations */
+    @keyframes passEnter {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pass-enter {
+      animation: passEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes subtlePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 90, 46, 0.35); }
+      50% { transform: scale(1.03); box-shadow: 0 0 0 8px rgba(255, 90, 46, 0); }
+    }
+    .avatar-pulse {
+      animation: subtlePulse 3.6s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(220%) skewX(-20deg); }
+    }
+    .card-shimmer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+      animation: shimmer 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes itemSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .item-in {
+      animation: itemSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Toast Notification */
+    #toast {
+      transform: translate(-50%, 100px);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    /* Checkbox styling */
+    .pass-check {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid #141312;
+      background: #fff;
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      flex-shrink: 0;
+    }
+    .pass-check::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      transform: scale(0);
+      transition: 0.18s transform ease-in-out;
+      background-color: #fff;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+    .pass-check:checked {
+      background-color: var(--coral);
+      border-color: var(--coral);
+      transform: scale(1.06);
+    }
+    .pass-check:checked::before { transform: scale(1); }
+
+    .done-row .row-title {
+      text-decoration: line-through;
+      opacity: 0.45;
+    }
+
+    /* Liquid Glass Buttons */
+    .glass-btn {
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 24px -6px rgba(20, 19, 18, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.78);
+      transform: translateY(-1px);
+    }
+    .glass-btn-coral {
+      background: rgba(255, 90, 46, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow: 0 8px 24px -6px rgba(255, 90, 46, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .glass-btn-coral:hover {
+      background: rgba(255, 90, 46, 0.94);
+      transform: translateY(-1px);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="paper-bg font-sans text-pass min-h-screen">
+
+  <div class="max-w-md mx-auto px-4 pt-5 pb-32">
+
+    <!-- TOP BAR -->
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-coral animate-ping"></span>
+        <span class="text-[11px] font-mono uppercase tracking-[0.16em] text-muted font-semibold">KL NYE PASS · 2026/27</span>
+      </div>
+      <span id="countdown-pill" class="text-[11px] font-mono font-semibold bg-white border border-line px-2.5 py-1 rounded-full shadow-sm tabular">
+        --d --h
+      </span>
+    </div>
+
+    <!-- ==================== MEMBER PASS HERO CARD ==================== -->
+    <section class="pass-enter rounded-[28px] overflow-hidden shadow-xl border border-black/10 bg-white mb-6">
+      <!-- Top Dark Ticket Half -->
+      <div class="relative bg-pass text-white px-5 pt-5 pb-7 overflow-hidden card-shimmer">
+        <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-white/60 mb-5">
+          <span>31 DIS – 2 JAN</span>
+          <span class="text-coral font-bold">COUPLE PASS</span>
+        </div>
+
+        <div class="flex flex-col items-center text-center">
+          <div class="avatar-pulse w-16 h-16 rounded-full bg-coral text-pass flex items-center justify-center font-serif text-2xl font-bold mb-3 shadow-lg">
+            A&amp;F
+          </div>
+          <h1 class="font-serif text-3xl tracking-tight text-white leading-none">
+            Ariesya &amp; Firdaus
+          </h1>
+          <p class="text-[11px] font-mono uppercase tracking-[0.14em] text-white/50 mt-2">
+            Couple Escape · 3H2M · Editable Tracker
+          </p>
+        </div>
+      </div>
+
+      <!-- Ticket Divider with Notches -->
+      <div class="relative flex items-center justify-between border-t border-dashed border-line bg-white">
+        <div class="ticket-notch-left border-r border-black/5"></div>
+        <div class="ticket-notch-right border-l border-black/5"></div>
+      </div>
+
+      <!-- Bottom White Stats + Barcode Half -->
+      <div class="px-5 pt-5 pb-5 bg-white">
+        <div class="grid grid-cols-2 gap-4 items-end mb-4">
+          <div>
+            <div id="stat-total" class="font-serif text-3xl text-pass tabular leading-none">RM0</div>
+            <div class="text-[10px] font-mono uppercase tracking-[0.14em] text-muted mt-1.5">Total Damage</div>
+          </div>
+          <div class="text-right">
+            <div id="stat-split" class="font-serif text-3xl text-coral tabular leading-none">RM0</div>
+            <div class="text-[10px] font-mono uppercase tracking-[0.14em] text-muted mt-1.5">Seorang (÷ 2)</div>
+          </div>
+        </div>
+
+        <!-- Budget Progress Bar -->
+        <div class="mb-4">
+          <div class="flex justify-between text-[10px] font-mono text-muted mb-1 tabular">
+            <span id="stat-done">0 / 0 selesai</span>
+            <span id="stat-cap-label">Bajet: RM600</span>
+          </div>
+          <div class="h-2 w-full bg-cream rounded-full overflow-hidden border border-line">
+            <div id="budget-bar" class="h-full bg-coral rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Decorative Barcode -->
+        <div class="barcode rounded-sm"></div>
+        <div class="flex justify-between text-[9px] font-mono text-muted/80 tracking-[0.2em] mt-1.5">
+          <span>KERTEH ▸ PUTRAJAYA ▸ KL</span>
+          <span>20261231</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: FULL ITINERARY & TRACKER ==================== -->
+    <main id="view-itinerary" class="space-y-4">
+      <!-- Day Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="setDayFilter('all')" data-day="all" class="day-pill px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold bg-pass text-white whitespace-nowrap transition">
+          Semua (3H2M)
+        </button>
+        <button onclick="setDayFilter('day1')" data-day="day1" class="day-pill px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold bg-white border border-line text-muted hover:text-pass whitespace-nowrap transition">
+          Day 1 · 31 Dis
+        </button>
+        <button onclick="setDayFilter('day2')" data-day="day2" class="day-pill px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold bg-white border border-line text-muted hover:text-pass whitespace-nowrap transition">
+          Day 2 · 1 Jan
+        </button>
+        <button onclick="setDayFilter('day3')" data-day="day3" class="day-pill px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold bg-white border border-line text-muted hover:text-pass whitespace-nowrap transition">
+          Day 3 · 2 Jan
+        </button>
+      </div>
+
+      <!-- Editable Quick Actions -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="openModal('snap')" class="glass-btn-coral flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-white text-xs font-bold active:scale-[0.97]">
+          <span>📸</span>
+          <span>Snap Resit (AI)</span>
+        </button>
+        <button onclick="openModal('manual')" class="glass-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-pass text-xs font-bold active:scale-[0.97]">
+          <span>＋</span>
+          <span>Tambah Spot / Harga</span>
+        </button>
+      </div>
+
+      <!-- Itinerary & Expense List -->
+      <div id="itinerary-list" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </main>
+
+    <!-- ==================== VIEW 2: BUDGET & SUMMARY ==================== -->
+    <main id="view-budget" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl border border-line p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-serif text-xl text-pass">Tetapan Bajet &amp; Split</h2>
+          <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-cream text-muted">Editable</span>
+        </div>
+        <label class="block text-[11px] font-mono uppercase tracking-wider text-muted mb-1">Had Bajet Sasaran (RM)</label>
+        <input id="budget-cap-input" type="number" min="50" step="10" value="600"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-line font-mono text-base font-bold focus:outline-none focus:ring-2 focus:ring-coral tabular" />
+
+        <div class="mt-4 pt-4 border-t border-dashed border-line space-y-2.5 text-xs font-mono" id="category-breakdown">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Payer Breakdown / Settlement -->
+        <div class="mt-4 pt-4 border-t border-dashed border-line space-y-2 text-xs font-mono" id="payer-breakdown">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-line flex items-center justify-between">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-muted">Resit Bukti Disimpan</div>
+            <div id="proof-count-summary" class="text-sm font-bold text-pass tabular">0 gambar</div>
+          </div>
+          <button onclick="resetDemoData()" class="text-[11px] font-mono text-rose-600 hover:underline">Reset Default Flow</button>
+        </div>
+      </div>
+
+      <div class="bg-pass text-white rounded-3xl p-5 shadow-md">
+        <div class="text-[10px] font-mono uppercase tracking-[0.16em] text-coral mb-1">Tips Simpan &amp; Kongsi</div>
+        <p class="text-xs text-white/80 leading-relaxed">
+          Semua data yang korang edit dan resit yang di-upload disimpan dalam <strong>localStorage pelayar</strong> (kekal walaupun refresh). Boleh terus upload fail HTML ni ke <strong>GitHub Pages</strong> untuk buka di phone!
+        </p>
+      </div>
+    </main>
+
+    <!-- ==================== VIEW 3: RECEIPTS GALLERY ==================== -->
+    <main id="view-receipts" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-2xl text-pass">Galeri Resit Bukti</h2>
+        <button onclick="openModal('snap')" class="text-xs font-mono font-bold text-coral hover:underline">+ Snap Baru</button>
+      </div>
+      <div id="receipts-grid" class="grid grid-cols-2 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ==================== FLOATING DARK BOTTOM NAV (Member Pass Style) ==================== -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-sm">
+    <div class="bg-pass text-white rounded-full p-1.5 shadow-2xl border border-white/10 grid grid-cols-3 gap-1">
+      <button onclick="switchMainView('itinerary')" data-nav="itinerary" class="nav-btn py-2.5 px-3 rounded-full text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition bg-coral text-pass">
+        <span>🗓</span><span>Flow</span>
+      </button>
+      <button onclick="switchMainView('budget')" data-nav="budget" class="nav-btn py-2.5 px-3 rounded-full text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition text-white/70 hover:text-white">
+        <span>💸</span><span>Bajet</span>
+      </button>
+      <button onclick="switchMainView('receipts')" data-nav="receipts" class="nav-btn py-2.5 px-3 rounded-full text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition text-white/70 hover:text-white">
+        <span>🧾</span><span>Resit</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL: ADD / EDIT / SNAP RECEIPT ==================== -->
+  <div id="entry-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl pass-enter">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-title" class="font-serif text-2xl text-pass">Edit / Tambah Item</h3>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-cream hover:bg-line flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+
+      <!-- Snap Receipt Dropzone -->
+      <div class="mb-4">
+        <label class="block border-2 border-dashed border-coral/60 hover:border-coral rounded-2xl p-3.5 text-center cursor-pointer bg-orange-50/50 transition">
+          <input id="receipt-file" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptUpload(event)" />
+          <div id="upload-prompt">
+            <div class="text-xl mb-0.5">📸</div>
+            <div class="text-xs font-bold text-pass">Snap / Upload Resit untuk Auto-Detect</div>
+            <div class="text-[10px] font-mono text-muted mt-0.5">AI baca nama kedai &amp; jumlah RM + simpan bukti</div>
+          </div>
+          <div id="upload-preview-wrap" class="hidden">
+            <img id="upload-preview" src="" alt="Preview" class="max-h-40 mx-auto rounded-xl border border-line" />
+            <div id="ocr-status" class="mt-2 inline-block text-[11px] font-mono px-2.5 py-1 rounded-full bg-pass text-white"></div>
+          </div>
+        </label>
+      </div>
+
+      <form id="entry-form" onsubmit="saveEntry(event)" class="space-y-3">
+        <input type="hidden" id="edit-id" value="" />
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-1">
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-muted mb-1">Masa</label>
+            <input id="input-time" type="text" placeholder="12:30 PM"
+              class="w-full px-3 py-2 rounded-xl bg-cream border border-line text-xs font-mono focus:outline-none focus:ring-2 focus:ring-coral" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-muted mb-1">Hari</label>
+            <select id="input-day" class="w-full px-3 py-2 rounded-xl bg-cream border border-line text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-coral">
+              <option value="day1">Day 1 · 31 Dis 2026</option>
+              <option value="day2">Day 2 · 1 Jan 2027</option>
+              <option value="day3">Day 3 · 2 Jan 2027</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-mono uppercase tracking-wider text-muted mb-1">Nama Tempat / Aktiviti *</label>
+          <input id="input-title" type="text" required placeholder="Contoh: Foodcourt Pasar Seni"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-line text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-coral" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-muted mb-1">Harga (RM) *</label>
+            <input id="input-amount" type="number" step="0.01" min="0" required placeholder="0.00"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-line text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-coral tabular" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-muted mb-1">Kategori</label>
+            <select id="input-category" class="w-full px-3 py-2.5 rounded-xl bg-cream border border-line text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-coral">
+              <option value="Makan">🍜 Makan</option>
+              <option value="Penginapan">🏨 Penginapan</option>
+              <option value="Aktiviti">🎤 Aktiviti</option>
+              <option value="Transport">🚇 Transport</option>
+              <option value="Lain-lain">🛍️ Lain-lain</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-mono uppercase tracking-wider text-muted mb-1">Siapa Bayar?</label>
+          <select id="input-payer" class="w-full px-3 py-2.5 rounded-xl bg-cream border border-line text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-coral">
+            <option value="50/50">🤝 50 / 50 (Kongsi)</option>
+            <option value="Ariesya">💗 Ariesya</option>
+            <option value="Firdaus">💙 Firdaus</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-mono uppercase tracking-wider text-muted mb-1">Nota / Alternatif</label>
+          <input id="input-note" type="text" placeholder="Contoh: Tukar kedai lagi murah dekat hotel"
+            class="w-full px-3.5 py-2 rounded-xl bg-cream border border-line text-xs focus:outline-none focus:ring-2 focus:ring-coral" />
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-cream hover:bg-line text-xs font-bold transition">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-pass hover:bg-black text-white text-xs font-bold transition">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: VIEW RECEIPT PROOF ==================== -->
+  <div id="proof-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" onclick="closeProof()">
+    <div class="bg-white rounded-3xl p-4 max-w-sm w-full shadow-2xl pass-enter" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h4 id="proof-title" class="font-bold text-sm text-pass">Bukti Resit</h4>
+          <p id="proof-meta" class="text-[11px] font-mono text-muted"></p>
+        </div>
+        <button onclick="closeProof()" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-xs font-bold">✕</button>
+      </div>
+      <img id="proof-img" src="" alt="Resit bukti" class="w-full max-h-[65vh] object-contain rounded-2xl border border-line bg-cream" />
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-24 left-1/2 z-50 px-4 py-2 rounded-full bg-pass text-white text-xs font-mono font-semibold shadow-lg pointer-events-none">
+    Disimpan ✓
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kl_nye_pass_items_v1';
+    const CAP_KEY = 'kl_nye_pass_cap_v1';
+
+    // Complete default itinerary flow (31 Dec 2026 – 2 Jan 2027)
+    const DEFAULT_ITEMS = [
+      { id: 'd1-1', day: 'day1', time: '2:00 PM', title: 'BF gerak dari Kerteh ke Putrajaya', amount: 0, category: 'Transport', note: 'Petrol & tol asing (~RM80–RM120 jika nak record)', done: false, receipt: null },
+      { id: 'd1-2', day: 'day1', time: '7:30 PM', title: 'Sampai Putrajaya, ambil saya & gerak ke KL', amount: 15, category: 'Transport', note: 'MRT / KLIA Transit atau parking awal', done: false, receipt: null },
+      { id: 'd1-3', day: 'day1', time: '8:30 PM', title: 'Makan malam bajet (Gerai / Mamak)', amount: 28, category: 'Makan', note: 'Boleh edit ikut kedai sebenar dekat korang', done: false, receipt: null },
+      { id: 'd1-4', day: 'day1', time: '10:30 PM', title: 'Sambutan New Year 2027 🎉', amount: 0, category: 'Aktiviti', note: 'Dataran Merdeka atau KLCC Park (Percuma)', done: false, receipt: null },
+      { id: 'd1-5', day: 'day1', time: '1:00 AM', title: 'Check-in Hotel Bajet / Studio (2 malam)', amount: 240, category: 'Penginapan', note: 'Area Pasar Seni / Pudu / Cheras (RM110–RM160/mlm)', done: false, receipt: null },
+
+      { id: 'd2-1', day: 'day2', time: '9:30 AM', title: 'Sarapan gerai / kopitiam tempatan', amount: 20, category: 'Makan', note: 'Roti canai / nasi lemak & teh tarik', done: false, receipt: null },
+      { id: 'd2-2', day: 'day2', time: '12:30 PM', title: 'Lunch: Foodcourt Pasar Seni / Envi Skydining', amount: 30, category: 'Makan', note: 'Foodcourt ~RM20–36 | Envi lunch ~RM40–100 (semak buka 1 Jan)', done: false, receipt: null },
+      { id: 'd2-3', day: 'day2', time: '3:00 PM', title: 'Jalan petang: Central Market & Kwai Chai Hong', amount: 20, category: 'Aktiviti', note: 'Atau tukar ke Kafe Suka Dessert (RM40–70 kalau buka)', done: false, receipt: null },
+      { id: 'd2-4', day: 'day2', time: '6:30 PM', title: 'Karaoke bersama (2 jam promosi)', amount: 70, category: 'Aktiviti', note: 'Red Box / Superstar / Manekineko', done: false, receipt: null },
+      { id: 'd2-5', day: 'day2', time: '8:45 PM', title: 'Dinner Foodcourt Pasar Seni & jalan malam', amount: 28, category: 'Makan', note: 'Lepas makan jalan area Petaling St / River of Life', done: false, receipt: null },
+
+      { id: 'd3-1', day: 'day3', time: '9:30 AM', title: 'Sarapan & Check-out hotel', amount: 25, category: 'Makan', note: 'Check-out sebelum 12:00 PM', done: false, receipt: null },
+      { id: 'd3-2', day: 'day3', time: '1:30 PM', title: 'Hantar balik & BF gerak ke Kerteh', amount: 0, category: 'Transport', note: 'Tolak awal elak jam keluar KL', done: false, receipt: null }
+    ];
+
+    let items = loadItems();
+    let budgetCap = Number(localStorage.getItem(CAP_KEY)) || 600;
+    let activeDayFilter = 'all';
+    let currentReceipt = null;
+
+    const DAY_LABELS = { day1: 'DAY 1 · 31 DIS', day2: 'DAY 2 · 1 JAN', day3: 'DAY 3 · 2 JAN' };
+    const CAT_BADGE = {
+      'Makan': 'bg-amber-100 text-amber-900',
+      'Penginapan': 'bg-indigo-100 text-indigo-900',
+      'Aktiviti': 'bg-orange-100 text-orange-900',
+      'Transport': 'bg-sky-100 text-sky-900',
+      'Lain-lain': 'bg-stone-200 text-stone-800'
+    };
+    const PAYER_BADGE = {
+      'Ariesya': 'bg-pink-100 text-pink-900',
+      'Firdaus': 'bg-blue-100 text-blue-900',
+      '50/50': 'bg-emerald-100 text-emerald-900'
+    };
+
+    function loadItems() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      }
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        localStorage.setItem(CAP_KEY, String(budgetCap));
+      } catch (e) {
+        showToast('Storan penuh — padam gambar besar');
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function switchMainView(view) {
+      ['itinerary', 'budget', 'receipts'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = active
+          ? 'nav-btn py-2.5 px-3 rounded-full text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition bg-coral text-pass'
+          : 'nav-btn py-2.5 px-3 rounded-full text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition text-white/70 hover:text-white';
+      });
+      if (view === 'receipts') renderReceiptsGallery();
+      if (view === 'budget') renderBudgetBreakdown();
+    }
+
+    function setDayFilter(day) {
+      activeDayFilter = day;
+      document.querySelectorAll('.day-pill').forEach(p => {
+        const active = p.dataset.day === day;
+        p.className = active
+          ? 'day-pill px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold bg-pass text-white whitespace-nowrap transition'
+          : 'day-pill px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold bg-white border border-line text-muted hover:text-pass whitespace-nowrap transition';
+      });
+      renderAll();
+    }
+
+    function toggleDone(id) {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      it.done = !it.done;
+      persist();
+      renderAll();
+    }
+
+    function renderPassStats() {
+      const total = items.reduce((s, i) => s + Number(i.amount || 0), 0);
+      const doneCount = items.filter(i => i.done).length;
+      const pct = Math.min(100, Math.round((total / Math.max(1, budgetCap)) * 100));
+
+      document.getElementById('stat-total').textContent = `RM${total.toFixed(0)}`;
+      document.getElementById('stat-split').textContent = `RM${(total / 2).toFixed(0)}`;
+      document.getElementById('stat-done').textContent = `${doneCount} / ${items.length} selesai`;
+      document.getElementById('stat-cap-label').textContent = `Bajet: RM${budgetCap}`;
+
+      const bar = document.getElementById('budget-bar');
+      bar.style.width = `${pct}%`;
+      bar.className = total > budgetCap
+        ? 'h-full bg-rose-600 rounded-full transition-all duration-500'
+        : 'h-full bg-coral rounded-full transition-all duration-500';
+    }
+
+    function renderItinerary() {
+      const list = document.getElementById('itinerary-list');
+      const visible = activeDayFilter === 'all' ? items : items.filter(i => i.day === activeDayFilter);
+
+      list.innerHTML = visible.map((it, idx) => `
+        <div class="item-in bg-white rounded-2xl border border-line p-3.5 shadow-sm transition hover:border-pass/40 ${it.done ? 'done-row opacity-70' : ''}" style="animation-delay: ${Math.min(idx * 35, 280)}ms;">
+          <div class="flex items-start gap-3">
+            <input type="checkbox" class="pass-check mt-0.5" ${it.done ? 'checked' : ''} onchange="toggleDone('${it.id}')" />
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-mono font-bold text-pass">${DAY_LABELS[it.day]}</span>
+                  ${it.time ? `<span class="text-[10px] font-mono text-muted">· ${escapeHtml(it.time)}</span>` : ''}
+                </div>
+                <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full ${CAT_BADGE[it.category] || 'bg-stone-100'}">${it.category}</span>
+              </div>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="row-title text-sm font-bold text-pass leading-snug">${escapeHtml(it.title)}</h3>
+                <span class="font-mono text-sm font-bold tabular shrink-0 ${Number(it.amount) > 0 ? 'text-pass' : 'text-emerald-700'}">
+                  ${Number(it.amount) > 0 ? `RM${Number(it.amount).toFixed(2)}` : 'FREE'}
+                </span>
+              </div>
+              <div class="mt-1.5 flex items-center gap-1.5">
+                <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full ${PAYER_BADGE[it.payer || '50/50'] || 'bg-emerald-100 text-emerald-900'}">
+                  ${it.payer === 'Ariesya' ? '💗 Ariesya' : it.payer === 'Firdaus' ? '💙 Firdaus' : '🤝 50/50'}
+                </span>
+              </div>
+              ${it.note ? `<p class="text-xs text-muted mt-1 leading-relaxed">${escapeHtml(it.note)}</p>` : ''}
+              <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-dashed border-line text-[11px] font-mono">
+                <div>
+                  ${it.receipt ? `<button onclick="viewProof('${it.id}')" class="text-coral font-bold hover:underline">🧾 Lihat Resit</button>` : `<span class="text-muted/70">Tiada resit</span>`}
+                </div>
+                <div class="flex items-center gap-3">
+                  <button onclick="openEdit('${it.id}')" class="text-pass hover:underline font-semibold">Edit</button>
+                  <button onclick="deleteItem('${it.id}')" class="text-rose-600 hover:underline font-semibold">Padam</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderBudgetBreakdown() {
+      document.getElementById('budget-cap-input').value = budgetCap;
+      const cats = {};
+      items.forEach(i => { cats[i.category] = (cats[i.category] || 0) + Number(i.amount || 0); });
+      document.getElementById('category-breakdown').innerHTML = Object.entries(cats).map(([c, amt]) => `
+        <div class="flex items-center justify-between">
+          <span class="text-muted">${c}</span>
+          <span class="font-bold text-pass tabular">RM${amt.toFixed(2)}</span>
+        </div>
+      `).join('');
+
+      let ariesyaPaid = 0, firdausPaid = 0, splitPaid = 0;
+      items.forEach(i => {
+        const amt = Number(i.amount || 0);
+        const p = i.payer || '50/50';
+        if (p === 'Ariesya') ariesyaPaid += amt;
+        else if (p === 'Firdaus') firdausPaid += amt;
+        else splitPaid += amt;
+      });
+      const halfSplit = splitPaid / 2;
+      const net = (ariesyaPaid - firdausPaid) / 2;
+      let settleText = 'Semua dah seimbang! ✨';
+      if (net > 0.01) settleText = `Firdaus bayar balik Ariesya RM${net.toFixed(2)}`;
+      else if (net < -0.01) settleText = `Ariesya bayar balik Firdaus RM${Math.abs(net).toFixed(2)}`;
+
+      document.getElementById('payer-breakdown').innerHTML = `
+        <div class="text-[10px] uppercase tracking-wider text-muted mb-1">Ringkasan Siapa Bayar</div>
+        <div class="flex items-center justify-between">
+          <span class="text-pink-700">💗 Ariesya dah bayar</span>
+          <span class="font-bold tabular">RM${(ariesyaPaid + halfSplit).toFixed(2)}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-blue-700">💙 Firdaus dah bayar</span>
+          <span class="font-bold tabular">RM${(firdausPaid + halfSplit).toFixed(2)}</span>
+        </div>
+        <div class="mt-2 p-2.5 rounded-xl bg-cream border border-line text-[11px] font-semibold text-pass text-center">
+          ${settleText}
+        </div>
+      `;
+
+      const rc = items.filter(i => i.receipt).length;
+      document.getElementById('proof-count-summary').textContent = `${rc} gambar resit`;
+    }
+
+    function renderReceiptsGallery() {
+      const grid = document.getElementById('receipts-grid');
+      const withProof = items.filter(i => i.receipt);
+      if (withProof.length === 0) {
+        grid.innerHTML = `<div class="col-span-2 bg-white border border-line rounded-3xl p-8 text-center text-xs text-muted">Belum ada gambar resit. Tekan <strong>+ Snap Baru</strong> untuk simpan bukti.</div>`;
+        return;
+      }
+      grid.innerHTML = withProof.map(i => `
+        <button onclick="viewProof('${i.id}')" class="text-left bg-white border border-line rounded-2xl overflow-hidden shadow-sm hover:border-coral transition">
+          <img src="${i.receipt}" alt="Resit" class="w-full h-32 object-cover bg-cream" />
+          <div class="p-2.5">
+            <div class="text-[11px] font-bold text-pass truncate">${escapeHtml(i.title)}</div>
+            <div class="text-[10px] font-mono text-coral font-bold tabular">RM${Number(i.amount).toFixed(2)}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderPassStats();
+      renderItinerary();
+      renderBudgetBreakdown();
+      renderReceiptsGallery();
+    }
+
+    // Modal handlers
+    function openModal(mode) {
+      document.getElementById('entry-form').reset();
+      document.getElementById('edit-id').value = '';
+      currentReceipt = null;
+      document.getElementById('upload-preview-wrap').classList.add('hidden');
+      document.getElementById('upload-prompt').classList.remove('hidden');
+      document.getElementById('modal-title').textContent = mode === 'snap' ? '📸 Snap Resit' : '＋ Tambah Spot / Harga';
+      if (activeDayFilter !== 'all') document.getElementById('input-day').value = activeDayFilter;
+      document.getElementById('entry-modal').classList.remove('hidden');
+      document.getElementById('entry-modal').classList.add('flex');
+    }
+
+    function openEdit(id) {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      document.getElementById('edit-id').value = it.id;
+      document.getElementById('input-day').value = it.day;
+      document.getElementById('input-time').value = it.time || '';
+      document.getElementById('input-title').value = it.title;
+      document.getElementById('input-amount').value = Number(it.amount).toFixed(2);
+      document.getElementById('input-category').value = it.category;
+      document.getElementById('input-payer').value = it.payer || '50/50';
+      document.getElementById('input-note').value = it.note || '';
+      currentReceipt = it.receipt || null;
+      if (currentReceipt) {
+        document.getElementById('upload-preview').src = currentReceipt;
+        document.getElementById('upload-preview-wrap').classList.remove('hidden');
+        document.getElementById('upload-prompt').classList.add('hidden');
+        document.getElementById('ocr-status').textContent = 'Resit tersimpan';
+      } else {
+        document.getElementById('upload-preview-wrap').classList.add('hidden');
+        document.getElementById('upload-prompt').classList.remove('hidden');
+      }
+      document.getElementById('modal-title').textContent = '✏️ Edit Item';
+      document.getElementById('entry-modal').classList.remove('hidden');
+      document.getElementById('entry-modal').classList.add('flex');
+    }
+
+    function closeModal() {
+      document.getElementById('entry-modal').classList.add('hidden');
+      document.getElementById('entry-modal').classList.remove('flex');
+    }
+
+    function saveEntry(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-id').value;
+      const existing = id ? items.find(x => x.id === id) : null;
+      const data = {
+        id: id || 'u-' + Date.now(),
+        day: document.getElementById('input-day').value,
+        time: document.getElementById('input-time').value.trim(),
+        title: document.getElementById('input-title').value.trim(),
+        amount: parseFloat(document.getElementById('input-amount').value) || 0,
+        category: document.getElementById('input-category').value,
+        payer: document.getElementById('input-payer').value,
+        note: document.getElementById('input-note').value.trim(),
+        done: existing ? existing.done : false,
+        receipt: currentReceipt
+      };
+      if (existing) {
+        Object.assign(existing, data);
+        showToast('Perubahan disimpan ✓');
+      } else {
+        items.push(data);
+        showToast('Item ditambah ✓');
+      }
+      persist();
+      closeModal();
+      renderAll();
+    }
+
+    function deleteItem(id) {
+      items = items.filter(x => x.id !== id);
+      persist();
+      renderAll();
+      showToast('Item dipadam');
+    }
+
+    function resetDemoData() {
+      items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      budgetCap = 600;
+      persist();
+      renderAll();
+      showToast('Flow asal dipulihkan');
+    }
+
+    function viewProof(id) {
+      const it = items.find(x => x.id === id);
+      if (!it || !it.receipt) return;
+      document.getElementById('proof-title').textContent = it.title;
+      document.getElementById('proof-meta').textContent = `${DAY_LABELS[it.day]} · RM${Number(it.amount).toFixed(2)}`;
+      document.getElementById('proof-img').src = it.receipt;
+      document.getElementById('proof-modal').classList.remove('hidden');
+      document.getElementById('proof-modal').classList.add('flex');
+    }
+
+    function closeProof() {
+      document.getElementById('proof-modal').classList.add('hidden');
+      document.getElementById('proof-modal').classList.remove('flex');
+    }
+
+    // AI Receipt Auto-Detect (Gemini Vision)
+    async function handleReceiptUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        currentReceipt = ev.target.result;
+        document.getElementById('upload-preview').src = currentReceipt;
+        document.getElementById('upload-prompt').classList.add('hidden');
+        document.getElementById('upload-preview-wrap').classList.remove('hidden');
+        const st = document.getElementById('ocr-status');
+        st.textContent = '✨ Membaca resit...';
+
+        try {
+          const base64Data = currentReceipt.split(',')[1];
+          const apiKey = "";
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                role: 'user',
+                parts: [
+                  { text: 'Read this Malaysian receipt and return ONLY JSON: {"merchant":"shop name","total":number,"category":"Makan|Penginapan|Aktiviti|Transport|Lain-lain"}' },
+                  { inlineData: { mimeType: file.type || 'image/jpeg', data: base64Data } }
+                ]
+              }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          if (res.ok) {
+            const json = await res.json();
+            const parsed = JSON.parse(json?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+            if (parsed.merchant) document.getElementById('input-title').value = parsed.merchant;
+            if (typeof parsed.total === 'number') document.getElementById('input-amount').value = parsed.total.toFixed(2);
+            if (parsed.category) document.getElementById('input-category').value = parsed.category;
+            st.textContent = `✓ Dikesan RM${Number(parsed.total || 0).toFixed(2)}`;
+          } else {
+            st.textContent = 'Resit disimpan — isi jumlah manual';
+          }
+        } catch {
+          st.textContent = 'Resit disimpan — isi jumlah manual';
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Countdown to 2027
+    function updateCountdown() {
+      const diff = new Date('2027-01-01T00:00:00+08:00').getTime() - Date.now();
+      const el = document.getElementById('countdown-pill');
+      if (diff <= 0) { el.textContent = '2027! 🎉'; return; }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff / 3600000) % 24);
+      el.textContent = `${d}h ${h}j`;
+    }
+
+    document.getElementById('budget-cap-input').addEventListener('input', (e) => {
+      budgetCap = Math.max(50, Number(e.target.value) || 600);
+      persist();
+      renderPassStats();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCountdown();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
